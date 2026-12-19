@@ -1,0 +1,24 @@
+{
+  "name": "Chandra Pratap Singh — Senior Front-End Developer",
+  "short_name": "CPS Portfolio",
+  "description": "Portfolio of Chandra Pratap Singh, Senior Front-End Developer specializing in React, TypeScript, Next.js, web performance, and accessibility.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f0e1a",
+  "theme_color": "#0f0e1a",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/og-image.png",
+      "sizes": "1200x630",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

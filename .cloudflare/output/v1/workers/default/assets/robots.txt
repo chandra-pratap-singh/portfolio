@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# Crawl delay is intentionally omitted — static portfolio
+Sitemap: https://chandra-pratap-singh.github.io/sitemap-index.xml
