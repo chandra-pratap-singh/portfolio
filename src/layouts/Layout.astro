@@ -1,0 +1,197 @@
+---
+import '../styles/global.css';
+import { profile } from '../data/profile';
+
+interface Props { title?: string; description?: string }
+const {
+  title = `${profile.name} — ${profile.title}`,
+  description = profile.summary,
+} = Astro.props;
+
+const site = Astro.site ?? new URL(profile.siteUrl);
+const canonicalURL = new URL(Astro.url.pathname, site);
+const ogImageURL = new URL(profile.ogImage, site);
+const keywords = profile.keywords.join(', ');
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${site.href}#website`,
+      url: site.href,
+      name: `${profile.name} — Portfolio`,
+      description,
+      inLanguage: 'en',
+      publisher: { '@id': `${site.href}#person` },
+    },
+    {
+      '@type': 'ProfilePage',
+      '@id': `${canonicalURL.href}#profilepage`,
+      url: canonicalURL.href,
+      name: title,
+      description,
+      isPartOf: { '@id': `${site.href}#website` },
+      about: { '@id': `${site.href}#person` },
+      mainEntity: { '@id': `${site.href}#person` },
+      inLanguage: 'en',
+    },
+    {
+      '@type': 'Person',
+      '@id': `${site.href}#person`,
+      name: profile.name,
+      givenName: profile.firstName,
+      familyName: 'Singh',
+      jobTitle: profile.title,
+      description: profile.summary,
+      url: site.href,
+      email: `mailto:${profile.email}`,
+      image: ogImageURL.href,
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Bengaluru',
+        addressRegion: 'Karnataka',
+        addressCountry: 'IN',
+      },
+      sameAs: [profile.linkedin, profile.github],
+      knowsAbout: [
+        'React',
+        'TypeScript',
+        'Next.js',
+        'JavaScript',
+        'Web Performance',
+        'Core Web Vitals',
+        'WCAG Accessibility',
+        'Design Systems',
+        'Front-End Architecture',
+      ],
+      alumniOf: {
+        '@type': 'CollegeOrUniversity',
+        name: 'UEM Kolkata',
+      },
+      worksFor: {
+        '@type': 'Organization',
+        name: 'EPAM Systems',
+      },
+    },
+  ],
+};
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={profile.name} />
+    <meta name="keywords" content={keywords} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow" />
+    <meta name="theme-color" content="#0f0e1a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f2ff" media="(prefers-color-scheme: light)" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="canonical" href={canonicalURL.href} />
+    <link rel="alternate" hreflang="en" href={canonicalURL.href} />
+    <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={`${profile.name} — Portfolio`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL.href} />
+    <meta property="og:image" content={ogImageURL.href} />
+    <meta property="og:image:secure_url" content={ogImageURL.href} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${profile.name} — ${profile.title}`} />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="profile:first_name" content={profile.firstName} />
+    <meta property="profile:last_name" content="Singh" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL.href} />
+    <meta name="twitter:image:alt" content={`${profile.name} — ${profile.title}`} />
+
+    <!-- Identity / social graph -->
+    <link rel="me" href={profile.linkedin} />
+    <link rel="me" href={profile.github} />
+    <link rel="me" href={`mailto:${profile.email}`} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.dataset.theme = t;
+          var h = localStorage.getItem('hue');
+          if (h) document.documentElement.style.setProperty('--hue', h);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="bg-aurora" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="cursor-glow" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <slot />
+
+    <script>
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Cursor glow (fine pointers only)
+      if (!reduce && matchMedia('(pointer: fine)').matches) {
+        const root = document.documentElement;
+        let raf = 0;
+        addEventListener('pointermove', (e) => {
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(() => {
+            root.style.setProperty('--mx', e.clientX + 'px');
+            root.style.setProperty('--my', e.clientY + 'px');
+          });
+        }, { passive: true });
+      }
+
+      // Scroll reveal
+      const io = new IntersectionObserver((entries) => {
+        for (const en of entries) if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      // Scroll-spy for nav
+      const links = document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]');
+      const spy = new IntersectionObserver((entries) => {
+        for (const en of entries) {
+          if (!en.isIntersecting) continue;
+          links.forEach((a) => {
+            const on = a.getAttribute('href') === '#' + en.target.id;
+            if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+          });
+        }
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      document.querySelectorAll('main section[id]').forEach((s) => spy.observe(s));
+
+      // Theme toggle
+      document.querySelectorAll('[data-theme-toggle]').forEach((btn) =>
+        btn.addEventListener('click', () => {
+          const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+          document.documentElement.dataset.theme = next;
+          try { localStorage.setItem('theme', next); } catch {}
+          dispatchEvent(new CustomEvent('themechange'));
+        })
+      );
+    </script>
+  </body>
+</html>
